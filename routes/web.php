@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\RecommendationController;
 
 // ==========================================
 // CONTROLLERS ADMIN (Tetap di dalam folder Admin)
@@ -38,6 +39,11 @@ Route::get('/login', function () {
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/bunga/{slug}', [HomeController::class, 'show'])->name('flower.show');
+
+// Fitur Sistem Pemberi Rekomendasi (SPR) - Bantu Saya Memilih
+Route::post('/rekomendasi-bunga', [RecommendationController::class, 'recommend'])
+    ->name('recommendations.flowers')
+    ->middleware('throttle:30,1');
 
 // Fitur Keranjang & Checkout diaktifkan
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');

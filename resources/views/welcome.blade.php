@@ -1,12 +1,60 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" x-data="catalogApp()">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Katalog EKASHOP</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script>
+        function catalogApp() {
+            return {
+                recommenderOpen: false,
+                recLoading: false,
+                recResults: [],
+                recError: '',
+                recForm: {
+                    occasion: '',
+                    color: '',
+                    max_price: '',
+                    query: ''
+                },
+                openRecommender() {
+                    this.recommenderOpen = true;
+                    if (this.recResults.length === 0) {
+                        this.fetchRecommendations();
+                    }
+                },
+                async fetchRecommendations() {
+                    this.recLoading = true;
+                    this.recError = '';
+                    try {
+                        const res = await fetch(@js(route('recommendations.flowers')), {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || @js(csrf_token()),
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(this.recForm)
+                        });
+                        if (!res.ok) {
+                            throw new Error('Gagal memuat rekomendasi (' + res.status + ')');
+                        }
+                        const data = await res.json();
+                        this.recResults = data.recommendations || [];
+                    } catch (e) {
+                        this.recError = e.message;
+                    } finally {
+                        this.recLoading = false;
+                    }
+                }
+            };
+        }
+    </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
+        [x-cloak] { display: none !important; }
         /* Memperhalus tampilan scrollbar agar lebih premium */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #0A0A0A; }
@@ -23,10 +71,12 @@
                 EKASHOP
             </a>
             <div class="flex items-center space-x-6">
-                <!-- Tombol "Bantu Saya Memilih" diberi gaya highlight (menonjol) -->
-                <a href="#" class="relative z-50 bg-[#C9A24B] text-black font-semibold px-4 py-2 rounded-md hover:bg-[#E3C16F] transition text-xs uppercase tracking-wider shadow-[0_0_15px_rgba(201,162,75,0.2)]">
+                <!-- Tombol "Bantu Saya Memilih" memicu modal SPR -->
+                <button type="button"
+                        @click="openRecommender()"
+                        class="relative z-50 bg-[#C9A24B] text-black font-semibold px-4 py-2 rounded-md hover:bg-[#E3C16F] transition text-xs uppercase tracking-wider shadow-[0_0_15px_rgba(201,162,75,0.2)] cursor-pointer">
                     Bantu Saya Memilih
-                </a>
+                </button>
 
                 <!-- Ikon Keranjang yang terhubung ke CartController & menampilkan jumlah item -->
                 <a href="{{ route('cart.index') }}" class="relative p-2 text-[#A8A29E] hover:text-[#C9A24B] transition duration-300 group flex items-center">
@@ -53,7 +103,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
             <div class="bg-emerald-950/80 border border-emerald-500 text-emerald-200 p-4 rounded-xl text-sm flex items-center justify-between shadow-lg">
                 <span>{{ session('success') }}</span>
-                <a href="{{ route('cart.index') }}" class="underline font-bold hover:text-white transition">Lihat Keranjang &rarr;</a>
+                <a href="{{ route('cart.index') }}" class="underline font-bold hover:text-white transition">Lihat Keranjang →</a>
             </div>
         </div>
     @endif
@@ -211,6 +261,102 @@
         </section>
 
     </main>
+
+    <!-- MODAL SISTEM PEMBERI REKOMENDASI (SPR) -->
+    <div x-show="recommenderOpen"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+         @click.self="recommenderOpen = false"
+         @keydown.escape.window="recommenderOpen = false">
+
+        <div class="bg-[#141414] border border-[#262626] rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-[#262626] pb-4">
+                <div>
+                    <h3 class="text-xl font-serif text-[#C9A24B]">Bantu Saya Memilih</h3>
+                    <p class="text-xs text-[#A8A29E] mt-1">Pilih preferensi atau tulis kebutuhan Anda agar sistem mencocokkan pilihan terbaik.</p>
+                </div>
+                <button type="button" @click="recommenderOpen = false" class="text-[#A8A29E] hover:text-white text-2xl leading-none">×</button>
+            </div>
+
+            <form @submit.prevent="fetchRecommendations()" class="mt-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-[#A8A29E] mb-1.5 uppercase tracking-wider">Acara / Momen</label>
+                        <select x-model="recForm.occasion" class="w-full bg-[#0A0A0A] border border-[#262626] focus:border-[#C9A24B] rounded-lg px-3 py-2.5 text-sm text-[#F5F0E6]">
+                            <option value="">Semua Acara</option>
+                            @foreach($occasions as $occ)
+                                <option value="{{ $occ->id }}">{{ $occ->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-[#A8A29E] mb-1.5 uppercase tracking-wider">Warna / Nuansa</label>
+                        <select x-model="recForm.color" class="w-full bg-[#0A0A0A] border border-[#262626] focus:border-[#C9A24B] rounded-lg px-3 py-2.5 text-sm text-[#F5F0E6]">
+                            <option value="">Semua Warna</option>
+                            @if(isset($colors))
+                                @foreach($colors as $col)
+                                    <option value="{{ $col->id }}">{{ $col->name }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-[#A8A29E] mb-1.5 uppercase tracking-wider">Budget Maksimal (Rp)</label>
+                    <select x-model="recForm.max_price" class="w-full bg-[#0A0A0A] border border-[#262626] focus:border-[#C9A24B] rounded-lg px-3 py-2.5 text-sm text-[#F5F0E6]">
+                        <option value="">Bebas / Semua Harga</option>
+                        <option value="100000">≤ Rp 100.000</option>
+                        <option value="250000">≤ Rp 250.000</option>
+                        <option value="500000">≤ Rp 500.000</option>
+                        <option value="1000000">≤ Rp 1.000.000</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-[#A8A29E] mb-1.5 uppercase tracking-wider">Kebutuhan Tambahan (Opsional)</label>
+                    <input type="text"
+                           x-model="recForm.query"
+                           placeholder="Contoh: kado wisuda, buket elegan, warna lembut..."
+                           class="w-full bg-[#0A0A0A] border border-[#262626] focus:border-[#C9A24B] rounded-lg px-3 py-2.5 text-sm text-[#F5F0E6]">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" @click="recommenderOpen = false" class="px-4 py-2 rounded-lg text-sm text-[#A8A29E] hover:text-white">Batal</button>
+                    <button type="submit"
+                            :disabled="recLoading"
+                            class="bg-[#C9A24B] hover:bg-[#E3C16F] text-black font-semibold px-5 py-2 rounded-lg text-sm transition">
+                        <span x-show="!recLoading">Cari Rekomendasi</span>
+                        <span x-show="recLoading">Mencocokkan...</span>
+                    </button>
+                </div>
+            </form>
+
+            <p x-show="recError" x-text="recError" class="mt-4 text-xs text-red-400"></p>
+
+            <div class="mt-6 border-t border-[#262626] pt-5" x-show="recResults.length > 0">
+                <h4 class="text-sm font-semibold text-[#F5F0E6] mb-3">Rekomendasi Terbaik Untuk Anda:</h4>
+                <div class="space-y-3">
+                    <template x-for="item in recResults" :key="item.id">
+                        <div class="flex items-center justify-between bg-[#0A0A0A] border border-[#262626] rounded-xl p-3 gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img :src="item.image" :alt="item.name" class="w-14 h-14 rounded-lg object-cover bg-[#141414] shrink-0" x-show="item.image">
+                                <div class="min-w-0">
+                                    <p class="font-serif text-sm text-[#F5F0E6] truncate" x-text="item.name"></p>
+                                    <p class="text-xs text-[#C9A24B] font-semibold" x-text="item.price_formatted"></p>
+                                    <p class="text-[11px] text-[#A8A29E] truncate" x-text="item.reason"></p>
+                                </div>
+                            </div>
+                            <a :href="item.url" class="shrink-0 bg-[#C9A24B] hover:bg-[#E3C16F] text-black text-xs font-semibold px-3 py-2 rounded-lg transition">
+                                Lihat
+                            </a>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </body>
 </html>
