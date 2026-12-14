@@ -86,12 +86,20 @@
 <body class="bg-[#0A0A0A] text-[#F5F0E6] font-sans antialiased selection:bg-[#C9A24B] selection:text-black">
 
     <!-- Navbar -->
-    <header class="bg-[#141414] border-b border-[#262626] sticky top-0 z-50">
+    <header class="bg-[#141414]/95 backdrop-blur-md border-b border-[#262626] sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <a href="{{ route('home') }}" class="text-3xl font-serif tracking-widest bg-gradient-to-r from-[#C9A24B] to-[#E3C16F] bg-clip-text text-transparent">EKASHOP</a>
             
-            <div class="flex items-center space-x-6">
-                <a href="{{ route('home') }}" class="text-[#A8A29E] hover:text-[#C9A24B] font-medium transition">← Kembali ke Katalog</a>
+            <div class="flex items-center space-x-5">
+                <!-- Tombol Kembali ke Katalog (Frame Gold Tipis & Elegan) -->
+                <a href="{{ route('home') }}" class="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-[#2D281E] hover:border-[#C9A24B]/60 bg-[#18150E]/60 hover:bg-[#211C11] text-[11px] uppercase tracking-[0.18em] text-[#D6CEBE] hover:text-[#E8CA7A] transition-all duration-200">
+                    <span class="w-5 h-5 rounded-full bg-[#C9A24B]/10 group-hover:bg-[#C9A24B]/20 flex items-center justify-center text-[#C9A24B] transition-colors">
+                        <svg class="w-3 h-3 group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </span>
+                    <span>Katalog</span>
+                </a>
 
                 <!-- Ikon Keranjang di Navbar Detail Produk -->
                 <a href="{{ route('cart.index') }}" class="relative p-2 text-[#A8A29E] hover:text-[#C9A24B] transition duration-300 group flex items-center">
