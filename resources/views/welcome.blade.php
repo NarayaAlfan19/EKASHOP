@@ -72,7 +72,11 @@
     <nav class="border-b border-[#242424] bg-[#090909]/85 backdrop-blur-xl sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
             <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                <span class="w-8 h-8 rounded-full border border-[#C9A24B]/50 bg-[#C9A24B]/10 flex items-center justify-center text-[#C9A24B] font-luxury text-lg font-bold group-hover:bg-[#C9A24B] group-hover:text-black transition">
+                <img src="{{ asset('storage/images/logo-ekashop.jpeg') }}"
+                     alt="Logo EKASHOP"
+                     class="h-9 w-9 rounded-full object-cover border border-[#C9A24B]/50 bg-[#090909] mix-blend-lighten"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <span class="hidden w-9 h-9 rounded-full border border-[#C9A24B]/50 bg-[#C9A24B]/10 items-center justify-center text-[#C9A24B] font-luxury text-lg font-bold group-hover:bg-[#C9A24B] group-hover:text-black transition">
                     E
                 </span>
                 <span class="font-luxury text-3xl font-semibold tracking-[0.2em] bg-gradient-to-r from-[#C9A24B] via-[#E8CC7D] to-[#C9A24B] bg-clip-text text-transparent">

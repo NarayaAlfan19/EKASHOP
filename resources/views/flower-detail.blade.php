@@ -88,7 +88,18 @@
     <!-- Navbar -->
     <header class="bg-[#141414]/95 backdrop-blur-md border-b border-[#262626] sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="text-3xl font-serif tracking-widest bg-gradient-to-r from-[#C9A24B] to-[#E3C16F] bg-clip-text text-transparent">EKASHOP</a>
+            <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+                <img src="{{ asset('storage/images/logo-ekashop.jpeg') }}"
+                     alt="Logo EKASHOP"
+                     class="h-9 w-9 rounded-full object-cover border border-[#C9A24B]/50 bg-[#141414] mix-blend-lighten"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <span class="hidden w-9 h-9 rounded-full border border-[#C9A24B]/50 bg-[#C9A24B]/10 items-center justify-center text-[#C9A24B] font-serif text-lg font-bold group-hover:bg-[#C9A24B] group-hover:text-black transition">
+                    E
+                </span>
+                <span class="text-3xl font-serif tracking-widest bg-gradient-to-r from-[#C9A24B] to-[#E3C16F] bg-clip-text text-transparent">
+                    EKASHOP
+                </span>
+            </a>
             
             <div class="flex items-center space-x-5">
                 <!-- Tombol Kembali ke Katalog (Frame Gold Tipis & Elegan) -->
