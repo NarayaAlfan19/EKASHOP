@@ -10,6 +10,14 @@
             'image' => $v->image,
         ];
     });
+
+    $initialOccasions = old('occasions') !== null
+        ? collect(old('occasions', []))->map(fn ($v) => (string) $v)->values()
+        : $flower->occasions->pluck('id')->map(fn ($v) => (string) $v)->values();
+
+    $initialColors = old('colors') !== null
+        ? collect(old('colors', []))->map(fn ($v) => (string) $v)->values()
+        : $flower->colors->pluck('id')->map(fn ($v) => (string) $v)->values();
 @endphp
 
 @section('content')
@@ -22,9 +30,27 @@
          },
          removeVariant(index) {
              this.variants.splice(index, 1);
+         },
+         occasionOpen: false,
+         selectedOccasions: JSON.parse($el.dataset.occasions || '[]'),
+         colorOpen: false,
+         selectedColors: JSON.parse($el.dataset.colors || '[]'),
+         toggleOccasion(id) {
+             const s = String(id);
+             this.selectedOccasions = this.selectedOccasions.includes(s)
+                 ? this.selectedOccasions.filter(x => x !== s)
+                 : [...this.selectedOccasions, s];
+         },
+         toggleColor(id) {
+             const s = String(id);
+             this.selectedColors = this.selectedColors.includes(s)
+                 ? this.selectedColors.filter(x => x !== s)
+                 : [...this.selectedColors, s];
          }
      }" 
      data-variants="{{ json_encode($formattedVariants) }}"
+     data-occasions="{{ json_encode($initialOccasions) }}"
+     data-colors="{{ json_encode($initialColors) }}"
      data-default-image="{{ $flower->primaryImage ? asset('storage/' . str_replace(['public/', 'storage/'], '', $flower->primaryImage->path)) : '' }}">
     
     @if ($errors->any())
@@ -52,23 +78,90 @@
                 <label class="block text-xs font-semibold text-[#A8A29E] mb-2 uppercase tracking-widest">Kategori</label>
                 <select name="category_id" required class="w-full bg-[#0A0A0A] border border-[#262626] rounded-md p-3 text-sm focus:border-[#C9A24B] text-[#F5F0E6]">
                     @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ $flower->category_id == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                        <option value="{{ $cat->id }}" {{ old('category_id', $flower->category_id) == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                     @endforeach
                 </select>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-                <label class="block text-xs font-semibold text-[#A8A29E] mb-2 uppercase tracking-widest">Harga Normal (Rp)</label>
-                <input type="number" step="1" min="1" name="price" value="{{ old('price', (int) round((float) $flower->price)) }}" required
-                       class="w-full bg-[#0A0A0A] border border-[#262626] rounded-md p-3 text-sm focus:border-[#C9A24B] text-[#F5F0E6]">
+        <!-- Blok Harga & Tagging SPR (Acara & Warna) -->
+        <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-semibold text-[#A8A29E] mb-2 uppercase tracking-widest">Harga Normal (Rp)</label>
+                    <input type="number" step="1" min="1" name="price" value="{{ old('price', (int) round((float) $flower->price)) }}" required
+                           class="w-full bg-[#0A0A0A] border border-[#262626] rounded-md p-3 text-sm focus:border-[#C9A24B] text-[#F5F0E6]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#A8A29E] mb-2 uppercase tracking-widest">Harga Diskon (Opsional)</label>
+                    <input type="number" step="1" min="1" name="discount_price" value="{{ old('discount_price', $flower->discount_price !== null ? (int) round((float) $flower->discount_price) : '') }}"
+                           class="w-full bg-[#0A0A0A] border border-[#262626] rounded-md p-3 text-sm focus:border-[#C9A24B] text-[#F5F0E6]">
+                </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-[#A8A29E] mb-2 uppercase tracking-widest">Harga Diskon (Opsional)</label>
-                <input type="number" step="1" min="1" name="discount_price" value="{{ old('discount_price', $flower->discount_price !== null ? (int) round((float) $flower->discount_price) : '') }}"
-                       class="w-full bg-[#0A0A0A] border border-[#262626] rounded-md p-3 text-sm focus:border-[#C9A24B] text-[#F5F0E6]">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Dropdown Multi-Select Acara -->
+                <div class="relative" @click.outside="occasionOpen = false">
+                    <label class="block text-xs font-semibold text-[#A8A29E] mb-2 uppercase tracking-widest">Acara / Momen</label>
+                    <button type="button"
+                            @click="occasionOpen = !occasionOpen; colorOpen = false"
+                            class="w-full bg-[#0A0A0A] border border-[#262626] rounded-md p-3 text-sm text-left flex items-center justify-between gap-2 focus:border-[#C9A24B] text-[#F5F0E6]">
+                        <span class="truncate" x-text="selectedOccasions.length ? selectedOccasions.length + ' acara dipilih' : 'Pilih Acara (bisa lebih dari satu)'"></span>
+                        <span class="text-[#A8A29E] text-xs">▾</span>
+                    </button>
+
+                    <template x-for="id in selectedOccasions" :key="'occ-input-' + id">
+                        <input type="hidden" name="occasions[]" :value="id">
+                    </template>
+
+                    <div x-show="occasionOpen" x-cloak
+                         class="absolute z-30 mt-1.5 w-full bg-[#121212] border border-[#262626] rounded-md shadow-2xl max-h-56 overflow-y-auto py-1">
+                        @forelse($occasions ?? [] as $occ)
+                            <label class="flex items-center gap-2.5 px-3.5 py-2 text-sm text-[#F5F0E6] hover:bg-[#1E1E1E] cursor-pointer">
+                                <input type="checkbox"
+                                       value="{{ $occ->id }}"
+                                       :checked="selectedOccasions.includes('{{ $occ->id }}')"
+                                       @change="toggleOccasion('{{ $occ->id }}')"
+                                       class="rounded border-[#3A3A3A] bg-[#0A0A0A] text-[#C9A24B] focus:ring-[#C9A24B]">
+                                <span>{{ $occ->name }}</span>
+                            </label>
+                        @empty
+                            <p class="px-3.5 py-2 text-xs text-[#A8A29E]">Belum ada data acara.</p>
+                        @endforelse
+                    </div>
+                </div>
+
+                <!-- Dropdown Multi-Select Warna -->
+                <div class="relative" @click.outside="colorOpen = false">
+                    <label class="block text-xs font-semibold text-[#A8A29E] mb-2 uppercase tracking-widest">Warna / Nuansa</label>
+                    <button type="button"
+                            @click="colorOpen = !colorOpen; occasionOpen = false"
+                            class="w-full bg-[#0A0A0A] border border-[#262626] rounded-md p-3 text-sm text-left flex items-center justify-between gap-2 focus:border-[#C9A24B] text-[#F5F0E6]">
+                        <span class="truncate" x-text="selectedColors.length ? selectedColors.length + ' warna dipilih' : 'Pilih Warna (bisa lebih dari satu)'"></span>
+                        <span class="text-[#A8A29E] text-xs">▾</span>
+                    </button>
+
+                    <template x-for="id in selectedColors" :key="'col-input-' + id">
+                        <input type="hidden" name="colors[]" :value="id">
+                    </template>
+
+                    <div x-show="colorOpen" x-cloak
+                         class="absolute z-30 mt-1.5 w-full bg-[#121212] border border-[#262626] rounded-md shadow-2xl max-h-56 overflow-y-auto py-1">
+                        @forelse($colors ?? [] as $col)
+                            <label class="flex items-center gap-2.5 px-3.5 py-2 text-sm text-[#F5F0E6] hover:bg-[#1E1E1E] cursor-pointer">
+                                <input type="checkbox"
+                                       value="{{ $col->id }}"
+                                       :checked="selectedColors.includes('{{ $col->id }}')"
+                                       @change="toggleColor('{{ $col->id }}')"
+                                       class="rounded border-[#3A3A3A] bg-[#0A0A0A] text-[#C9A24B] focus:ring-[#C9A24B]">
+                                <span>{{ $col->name }}</span>
+                            </label>
+                        @empty
+                            <p class="px-3.5 py-2 text-xs text-[#A8A29E]">Belum ada data warna.</p>
+                        @endforelse
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -81,9 +174,9 @@
             <div>
                 <label class="block text-xs font-semibold text-[#A8A29E] mb-2 uppercase tracking-widest">Status</label>
                 <select name="status" class="w-full bg-[#0A0A0A] border border-[#262626] rounded-md p-3 text-sm focus:border-[#C9A24B] text-[#F5F0E6]">
-                    <option value="active" {{ $flower->status === 'active' ? 'selected' : '' }}>Active (Tampil)</option>
-                    <option value="draft" {{ $flower->status === 'draft' ? 'selected' : '' }}>Draft</option>
-                    <option value="sold_out" {{ $flower->status === 'sold_out' ? 'selected' : '' }}>Sold Out (Habis)</option>
+                    <option value="active" {{ old('status', $flower->status) === 'active' ? 'selected' : '' }}>Active (Tampil)</option>
+                    <option value="draft" {{ old('status', $flower->status) === 'draft' ? 'selected' : '' }}>Draft</option>
+                    <option value="sold_out" {{ old('status', $flower->status) === 'sold_out' ? 'selected' : '' }}>Sold Out (Habis)</option>
                 </select>
             </div>
 

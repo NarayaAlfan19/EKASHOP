@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Katalog EKASHOP</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpeg') }}?v=2">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ asset('images/logo.jpeg') }}?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -72,9 +74,9 @@
     <nav class="border-b border-[#242424] bg-[#090909]/85 backdrop-blur-xl sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
             <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                <img src="{{ asset('storage/images/logo-ekashop.jpeg') }}"
+                <img src="{{ asset('images/logo.jpeg') }}"
                      alt="Logo EKASHOP"
-                     class="h-9 w-9 rounded-full object-cover border border-[#C9A24B]/50 bg-[#090909] mix-blend-lighten"
+                     class="h-9 w-9 rounded-full object-cover border border-[#C9A24B]/50 bg-[#090909]"
                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                 <span class="hidden w-9 h-9 rounded-full border border-[#C9A24B]/50 bg-[#C9A24B]/10 items-center justify-center text-[#C9A24B] font-luxury text-lg font-bold group-hover:bg-[#C9A24B] group-hover:text-black transition">
                     E

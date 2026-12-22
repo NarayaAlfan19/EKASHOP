@@ -49,6 +49,10 @@ class FlowerController extends Controller
             'size' => 'nullable|string',
             'status' => 'required|in:draft,active,sold_out',
             'is_featured' => 'boolean',
+            'occasions' => 'nullable|array',
+            'occasions.*' => 'exists:occasions,id',
+            'colors' => 'nullable|array',
+            'colors.*' => 'exists:colors,id',
             'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
             // Validasi Varian (Gambar opsional)
             'variants' => 'nullable|array',
@@ -77,6 +81,10 @@ class FlowerController extends Controller
                 'status' => $validated['status'],
                 'is_featured' => $request->has('is_featured'),
             ]);
+
+            // Sinkronisasi Acara & Warna untuk SPR
+            $flower->occasions()->sync($validated['occasions'] ?? []);
+            $flower->colors()->sync($validated['colors'] ?? []);
 
             // Simpan Gambar Utama Produk
             if ($request->hasFile('images')) {
@@ -118,7 +126,7 @@ class FlowerController extends Controller
 
     public function edit($id)
     {
-        $flower = Flower::with(['images', 'variants'])->findOrFail($id);
+        $flower = Flower::with(['images', 'variants', 'occasions', 'colors'])->findOrFail($id);
         $categories = Category::all();
         $occasions = Occasion::all();
         $colors = Color::all();
@@ -142,6 +150,10 @@ class FlowerController extends Controller
             'size' => 'nullable|string',
             'status' => 'required|in:draft,active,sold_out',
             'is_featured' => 'boolean',
+            'occasions' => 'nullable|array',
+            'occasions.*' => 'exists:occasions,id',
+            'colors' => 'nullable|array',
+            'colors.*' => 'exists:colors,id',
             'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
             // Validasi Varian saat update (Gambar opsional)
             'variants' => 'nullable|array',
@@ -163,6 +175,10 @@ class FlowerController extends Controller
                 'status' => $validated['status'],
                 'is_featured' => $request->has('is_featured'),
             ]);
+
+            // Sinkronisasi Acara & Warna untuk SPR
+            $flower->occasions()->sync($validated['occasions'] ?? []);
+            $flower->colors()->sync($validated['colors'] ?? []);
 
             // Ganti Foto Utama Baru (jika di-upload)
             if ($request->hasFile('images')) {
